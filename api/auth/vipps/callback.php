@@ -3,6 +3,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/_vipps_common.php';
 
+// A login started on kashi.is must also end there when it is cancelled or fails: every error exit below
+// points at TrustAI's /login.html, so swap that target. The destination is fixed, never taken from the request.
+$stateHint = json_decode((string)base64_decode(strtr((string)($_GET['state'] ?? ''), '-_', '+/'), true), true);
+if (is_array($stateHint) && ($stateHint['app'] ?? '') === 'kashi') {
+    header_register_callback(static function (): void {
+        foreach (headers_list() as $sent) {
+            if (stripos($sent, 'Location: /login.html') === 0) {
+                header('Location: https://kashi.is/#login/failed');
+            }
+        }
+    });
+}
+
 if (!$pdo instanceof PDO) {
     header('Location: /login.html?error=database_unavailable');
     exit;

@@ -1,3 +1,3 @@
 <?php
-shell_exec('/var/www/trustai/deploy.sh 2>&1');
-echo "OK";
+// Stengt 26.12.2026: kjorte git pull for hvem som helst, uten signaturkontroll.
+http_response_code(404);
